@@ -1,0 +1,13 @@
+meta:
+  environment: csharp
+  toolchain:
+    name: dotnet
+    version: 10.0
+
+build:
+  image: mcr.microsoft.com/dotnet/sdk:10.0
+
+run:
+  image: mcr.microsoft.com/dotnet/sdk:10.0
+  buildFileName: bin/Delivery_Hub1
+  containerPort: 8080

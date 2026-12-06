@@ -1,0 +1,6 @@
+@Delivery_Hub1_HostAddress = http://localhost:5213
+
+GET {{Delivery_Hub1_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
