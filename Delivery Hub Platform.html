@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delivery Hub Platform | Интеграция API</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --success: #10b981;
+            --error: #ef4444;
+            --warning: #f59e0b;
+            --purple: #8b5cf6;
+            --purple-hover: #7c3aed;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 2rem 1rem;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container { width: 100%; max-width: 1000px; }
+
+        header { text-align: center; margin-bottom: 2rem; }
+        h1 { font-size: 2.2rem; font-weight: 700; margin-bottom: 0.5rem; }
+        .subtitle { color: var(--text-muted); font-size: 1rem; }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border);
+        }
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .card-icon { font-size: 1.5rem; margin-right: 0.75rem; }
+        h2 { font-size: 1.25rem; font-weight: 600; }
+        h3 { font-size: 1rem; font-weight: 600; margin-bottom: 1rem; color: var(--text-muted); }
+        .description { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.5rem; }
+
+        .form-group { margin-bottom: 1rem; }
+        label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem; }
+        input, select {
+            width: 100%; padding: 0.75rem; border: 1px solid var(--border); border-radius: 8px;
+            font-family: inherit; font-size: 0.95rem; transition: border-color 0.2s; background-color: #f8fafc;
+        }
+        input:focus, select:focus { outline: none; border-color: var(--primary); background-color: #fff; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1); }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .form-row-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 1rem; }
+        .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+        .dimensions-section { background: #f8fafc; padding: 1rem; border-radius: 8px; border: 1px dashed var(--border); margin-bottom: 1rem; }
+
+        button {
+            width: 100%; padding: 0.75rem; background-color: var(--primary); color: white;
+            border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer;
+            transition: background-color 0.2s; display: flex; justify-content: center; align-items: center; margin-top: 1rem;
+        }
+        button:hover { background-color: var(--primary-hover); }
+        button:disabled { opacity: 0.7; cursor: not-allowed; }
+        .btn-partner { background-color: var(--purple); }
+        .btn-partner:hover { background-color: var(--purple-hover); }
+        .btn-success { background-color: var(--success); }
+        .btn-success:hover { background-color: #059669; }
+        .btn-danger { background-color: var(--error); padding: 0.4rem 0.8rem; font-size: 0.8rem; width: auto; margin-top: 0; }
+        .btn-danger:hover { background-color: #dc2626; }
+
+        .result-box {
+            background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 1rem;
+            margin-top: 1.5rem; min-height: 100px; position: relative; display: none;
+        }
+        .result-box.success { border-left: 4px solid var(--success); background: #f0fdf4; }
+        .result-box.error { border-left: 4px solid var(--error); background: #fef2f2; color: #b91c1c; }
+
+        .result-card {
+            background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 1rem;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05); margin-bottom: 1rem;
+        }
+        .result-card.best { border: 2px solid var(--primary); background: #eff6ff; }
+        .result-card.partner { border: 2px solid var(--purple); background: #faf5ff; }
+        .result-card.smart-save { border: 2px solid var(--success); background: #f0fdf4; }
+        .result-card.smart-fail { border: 2px solid var(--warning); background: #fffbeb; }
+        .result-label { font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.25rem; font-weight: 600; }
+        .result-value { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem; }
+        .result-detail { font-size: 0.85rem; color: var(--text-muted); display: flex; justify-content: space-between; margin-bottom: 0.25rem; }
+        .result-detail span:last-child { font-weight: 600; color: var(--text-main); }
+
+        .alternatives-list { margin-top: 1rem; }
+        .alternative-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0.75rem; background: #f8fafc; border-radius: 6px; margin-bottom: 0.5rem;
+            font-size: 0.9rem; border: 1px solid var(--border);
+        }
+        .alternative-item .name { font-weight: 600; }
+        .alternative-item .price { font-weight: 700; color: var(--primary); }
+        .alternative-item .meta { font-size: 0.8rem; color: var(--text-muted); text-align: right; }
+
+        .explanation-box {
+            background: #fffbeb; border-left: 4px solid var(--warning); padding: 1rem; border-radius: 6px;
+            font-size: 0.9rem; color: #92400e; margin-top: 1.5rem;
+        }
+
+        .spinner {
+            display: none; width: 20px; height: 20px; border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%; border-top-color: #fff; animation: spin 1s ease-in-out infinite; margin-right: 10px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .order-item {
+            display: flex; justify-content: space-between; align-items: center;
+            background: #fff; border: 1px solid var(--border); padding: 0.75rem; border-radius: 6px; margin-bottom: 0.5rem;
+            border-left: 4px solid #cbd5e1;
+        }
+        .order-item.status-slow { border-left-color: var(--success); background: #f0fdf4; }
+        .order-item.status-medium { border-left-color: var(--warning); background: #fffbeb; }
+        .order-item.status-high { border-left-color: var(--error); background: #fef2f2; }
+        
+        .order-item-info { display: flex; flex-direction: column; }
+        .order-item-title { font-weight: 600; font-size: 0.95rem; }
+        .order-item-sub { font-size: 0.8rem; color: var(--text-muted); }
+        .order-item-status { font-size: 0.8rem; font-weight: 600; margin-top: 0.2rem; }
+        .status-slow .order-item-status { color: #166534; }
+        .status-medium .order-item-status { color: #92400e; }
+        .status-high .order-item-status { color: #991b1b; }
+
+        @media (max-width: 600px) {
+            .form-row, .form-row-4, .form-row-3 { grid-template-columns: 1fr; }
+            .order-item { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+            .alternative-item { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>🚚 Delivery Hub Platform</h1>
+        <p class="subtitle">Платформа для расчета доставки, аналитики склада и умной оптимизации партий</p>
+    </header>
+
+    <!-- КАРТОЧКА 1: РАСЧЕТ ДОСТАВКИ -->
+    <div class="card">
+        <div class="card-header">
+            <span class="card-icon">📦</span>
+            <h2>1. Расчет стоимости доставки</h2>
+        </div>
+        <p class="description">Заполните параметры груза, чтобы API подобрало оптимального перевозчика.</p>
+
+        <form id="calcForm">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="senderCity">Город отправителя</label>
+                    <input type="text" id="senderCity" placeholder="Например: Москва" value="Москва" required>
+                </div>
+                <div class="form-group">
+                    <label for="receiverCity">Город получателя</label>
+                    <input type="text" id="receiverCity" placeholder="Например: Казань" value="Казань" required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="weightKg">Вес груза (кг)</label>
+                    <input type="number" id="weightKg" placeholder="Введите вес" value="5" min="0.1" step="0.1" required>
+                </div>
+                <div class="form-group">
+                    <label for="declaredValue">Объявленная ценность (руб.)</label>
+                    <input type="number" id="declaredValue" placeholder="Например: 1000" value="1000" min="0" required>
+                </div>
+            </div>
+
+            <div class="dimensions-section">
+                <h3>📐 Габариты посылки (см)</h3>
+                <div class="form-row-3">
+                    <div class="form-group"><label for="lengthCm">Длина</label><input type="number" id="lengthCm" value="20" min="1" required></div>
+                    <div class="form-group"><label for="widthCm">Ширина</label><input type="number" id="widthCm" value="20" min="1" required></div>
+                    <div class="form-group"><label for="heightCm">Высота</label><input type="number" id="heightCm" value="20" min="1" required></div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="priority">Приоритет доставки</label>
+                <select id="priority" required>
+                    <option value="0">Standard (Стандартный)</option>
+                    <option value="1">Express (Экспресс)</option>
+                    <option value="2">Economy (Эконом)</option>
+                </select>
+            </div>
+
+            <button type="submit" id="calcBtn">
+                <span class="spinner" id="calcSpinner"></span>
+                <span id="calcBtnText">Рассчитать доставку</span>
+            </button>
+        </form>
+
+        <div id="calcResult" class="result-box"></div>
+    </div>
+
+    <!-- КАРТОЧКА 2: ОПТИМИЗАЦИЯ ПАРТИЙ (С АНАЛИЗОМ) -->
+    <div class="card">
+        <div class="card-header">
+            <span class="card-icon">📦</span>
+            <h2>2. Умная оптимизация партий</h2>
+        </div>
+        <p class="description">Добавьте посылки. Платформа сама запросит у Warehouse Analytics статус товара, чтобы понять, можно ли его задерживать.</p>
+
+        <div style="background: #f8fafc; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; border: 1px solid var(--border);">
+            <h3>Добавить новую посылку</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="newOrderCity">Город назначения</label>
+                    <input type="text" id="newOrderCity" placeholder="Например: Казань" value="Казань" required>
+                </div>
+                <div class="form-group">
+                    <label for="newOrderSku">Артикул (SKU)</label>
+                    <input type="text" id="newOrderSku" placeholder="Например: SKU-001" value="SKU-001" required>
+                </div>
+            </div>
+            <div class="form-row-4">
+                <div class="form-group"><label for="newOrderWeight">Вес (кг)</label><input type="number" id="newOrderWeight" value="5" min="0.1" step="0.1" required></div>
+                <div class="form-group"><label for="newOrderLength">Длина (см)</label><input type="number" id="newOrderLength" value="20" min="1" required></div>
+                <div class="form-group"><label for="newOrderWidth">Ширина (см)</label><input type="number" id="newOrderWidth" value="20" min="1" required></div>
+                <div class="form-group"><label for="newOrderHeight">Высота (см)</label><input type="number" id="newOrderHeight" value="20" min="1" required></div>
+            </div>
+            <button id="addOrderBtn" class="btn-success" style="margin-top: 0;">
+                <span class="spinner" id="addOrderSpinner"></span>
+                <span id="addOrderBtnText">Добавить посылку (с анализом)</span>
+            </button>
+        </div>
+
+        <div style="margin-bottom: 1.5rem;">
+            <h3>Список посылок для объединения:</h3>
+            <div id="orderList">
+                <p style="color: #64748b; font-style: italic;">Список пуст</p>
+            </div>
+        </div>
+
+        <button id="optimizeBtn" class="btn-partner" disabled>
+            <span class="spinner" id="optSpinner"></span>
+            <span id="optBtnText">Рассчитать экономию (Объединить партии)</span>
+        </button>
+
+        <div id="batchResult" class="result-box"></div>
+    </div>
+
+    <!-- КАРТОЧКА 3: СТАТИСТИКА ВАШЕГО API -->
+    <div class="card">
+        <div class="card-header">
+            <span class="card-icon">🏆</span>
+            <h2>3. Статистика перевозчиков</h2>
+        </div>
+        <p class="description">Агрегированные данные о работе перевозчиков за последние 30 дней.</p>
+        <button id="statsBtn">
+            <span class="spinner" id="statsSpinner"></span>
+            <span id="statsBtnText">Загрузить статистику</span>
+        </button>
+        <div id="statsResult" class="result-box"></div>
+    </div>
+</div>
+
+<script>
+    const MY_API_URL = 'https://delivery-hub1-pluxxi.mia0.amvera.tech';
+    const PARTNER_API_URL = 'https://warehouse-api-glazneva.mia0.amvera.tech'; 
+
+    const KNOWN_CITIES = ["Москва", "Санкт-Петербург", "Казань", "Екатеринбург", "Новосибирск", "Краснодар", "Владивосток", "Ростов"];
+    
+    let ordersList = [];
+
+    // ==========================================
+    // БЛОК 1: РАСЧЕТ ДОСТАВКИ (ВАШ API)
+    // ==========================================
+    document.getElementById('calcForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const sender = document.getElementById('senderCity').value.trim();
+        const receiver = document.getElementById('receiverCity').value.trim();
+        const resultEl = document.getElementById('calcResult');
+        
+        // --- ПРОВЕРКА ВЕСА ---
+        const weightInput = parseFloat(document.getElementById('weightKg').value);
+        if (weightInput > 149) {
+            resultEl.style.display = 'block';
+            resultEl.className = 'result-box error';
+            resultEl.innerHTML = `
+                <div style="text-align:center; padding: 2rem;">
+                    <div style="font-size: 3rem; margin-bottom: 1rem;">⚖️</div>
+                    <h3 style="color: #b91c1c; margin-bottom: 0.5rem;">Ни один перевозчик не подходит</h3>
+                    <p style="color: #7f1d1d; font-size: 0.95rem;">Вес вашей посылки (${weightInput} кг) превышает лимиты всех доступных перевозчиков. Максимальный вес — 149 кг.</p>
+                </div>
+            `;
+            return;
+        }
+        // ----------------------
+
+        const isSenderKnown = KNOWN_CITIES.some(city => city.toLowerCase() === sender.toLowerCase());
+        const isReceiverKnown = KNOWN_CITIES.some(city => city.toLowerCase() === receiver.toLowerCase());
+
+        if (!isSenderKnown || !isReceiverKnown) {
+            resultEl.style.display = 'block';
+            resultEl.className = 'result-box error';
+            resultEl.innerHTML = `
+                <div style="text-align:center; padding: 2rem;">
+                    <div style="font-size: 2rem; margin-bottom: 1rem;">🗺️</div>
+                    <h3 style="color: #b91c1c; margin-bottom: 0.5rem;">Неверный город</h3>
+                    <p style="color: #7f1d1d;">Доступные города:</p>
+                    <p style="margin-top: 0.5rem; font-weight: 600; color: #991b1b;">${KNOWN_CITIES.join(', ')}</p>
+                </div>
+            `;
+            return;
+        }
+
+        const btn = document.getElementById('calcBtn');
+        const spinner = document.getElementById('calcSpinner');
+        const btnText = document.getElementById('calcBtnText');
+        resultEl.style.display = 'block';
+        resultEl.innerHTML = '<div style="text-align:center; padding: 2rem;">⏳ Расчет доставки...</div>';
+        resultEl.className = 'result-box';
+        btn.disabled = true;
+        spinner.style.display = 'inline-block';
+        btnText.textContent = 'Обработка...';
+
+        const payload = {
+            senderCity: sender,
+            receiverCity: receiver,
+            weightKg: weightInput,
+            lengthCm: parseFloat(document.getElementById('lengthCm').value),
+            widthCm: parseFloat(document.getElementById('widthCm').value),
+            heightCm: parseFloat(document.getElementById('heightCm').value),
+            declaredValue: parseFloat(document.getElementById('declaredValue').value),
+            priority: parseInt(document.getElementById('priority').value)
+        };
+
+        try {
+            const response = await fetch(`${MY_API_URL}/api/Delivery/calculate`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) {
+                const errText = await response.text();
+                // Если это ошибка 500 и в тексте есть упоминание перевозчиков
+                if (response.status === 500 || errText.includes('перевозчик')) {
+                    resultEl.innerHTML = `
+                        <div style="text-align:center; padding: 2rem;">
+                            <div style="font-size: 3rem; margin-bottom: 1rem;">⚖️</div>
+                            <h3 style="color: #b91c1c; margin-bottom: 0.5rem;">Ни один перевозчик не подходит</h3>
+                            <p style="color: #7f1d1d; font-size: 0.95rem;">Параметры вашей посылки (вес, габариты или ценность) превышают лимиты всех доступных перевозчиков. Пожалуйста, уменьшите вес или габариты.</p>
+                            <div style="background: #fee2e2; padding: 0.75rem; border-radius: 6px; margin-top: 1rem; font-size: 0.85rem; color: #991b1b; text-align: left; word-break: break-all;">
+                                <strong>Детали от сервера:</strong> ${errText.substring(0, 150)}...
+                            </div>
+                        </div>
+                    `;
+                    resultEl.className = 'result-box error';
+                    return;
+                }
+                throw new Error(`Ошибка API (${response.status}): ${errText}`);
+            }
+
+            const data = await response.json();
+            renderDeliveryResult(data);
+
+        } catch (error) {
+            resultEl.innerHTML = `<div style="text-align:center; padding: 2rem; color: #b91c1c;">❌ Ошибка: ${error.message}</div>`;
+            resultEl.className = 'result-box error';
+        } finally {
+            btn.disabled = false;
+            spinner.style.display = 'none';
+            btnText.textContent = 'Рассчитать доставку';
+        }
+    });
+
+    function renderDeliveryResult(data) {
+        const container = document.getElementById('calcResult');
+        
+        let html = `
+            <div class="result-card best">
+                <div class="result-label">🏆 Лучший перевозчик</div>
+                <div class="result-value">${data.carrierName}</div>
+                <div class="result-detail"><span>Стоимость:</span> <span>${data.price} руб.</span></div>
+                <div class="result-detail"><span>Срок доставки:</span> <span>${data.days} дн.</span></div>
+                <div class="result-detail"><span>Надежность:</span> <span>${(data.reliability * 100).toFixed(0)}%</span></div>
+            </div>
+        `;
+
+        if (data.alternatives && data.alternatives.length > 0) {
+            html += `<h3>Альтернативные варианты</h3>`;
+            html += `<div class="alternatives-list">`;
+            data.alternatives.forEach(alt => {
+                html += `
+                    <div class="alternative-item">
+                        <div>
+                            <div class="name">${alt.carrierName}</div>
+                            <div class="meta">Рейтинг: ${alt.score.toFixed(3)}</div>
+                        </div>
+                        <div class="meta" style="text-align: right;">
+                            <div class="price">${alt.price} руб.</div>
+                            <div>${alt.days} дн.</div>
+                        </div>
+                    </div>
+                `;
+            });
+            html += `</div>`;
+        } else {
+            html += `<p style="color: #64748b; font-style: italic; margin-top: 1rem;">Альтернативные варианты отсутствуют.</p>`;
+        }
+
+        if (data.explanation) {
+            html += `<div class="explanation-box"><strong>💡 Почему выбран этот вариант:</strong><br>${data.explanation}</div>`;
+        }
+
+        container.innerHTML = html;
+        container.style.display = 'block';
+        container.className = 'result-box success';
+    }
+
+    // ==========================================
+    // БЛОК 2: ОПТИМИЗАЦИЯ ПАРТИЙ (С АНАЛИЗОМ)
+    // ==========================================
+    const orderListEl = document.getElementById('orderList');
+    const optimizeBtn = document.getElementById('optimizeBtn');
+
+    document.getElementById('addOrderBtn').addEventListener('click', async () => {
+        const city = document.getElementById('newOrderCity').value.trim();
+        const sku = document.getElementById('newOrderSku').value.trim();
+        const weight = parseFloat(document.getElementById('newOrderWeight').value);
+        const length = parseFloat(document.getElementById('newOrderLength').value);
+        const width = parseFloat(document.getElementById('newOrderWidth').value);
+        const height = parseFloat(document.getElementById('newOrderHeight').value);
+        
+        const btn = document.getElementById('addOrderBtn');
+        const spinner = document.getElementById('addOrderSpinner');
+        const btnText = document.getElementById('addOrderBtnText');
+
+        if (!city || !sku || isNaN(weight)) return;
+
+        btn.disabled = true;
+        spinner.style.display = 'inline-block';
+        btnText.textContent = 'Анализ товара...';
+
+        const fakeSales = [Math.floor(Math.random() * 10) + 1, Math.floor(Math.random() * 10) + 1, Math.floor(Math.random() * 10) + 1, Math.floor(Math.random() * 10) + 1, Math.floor(Math.random() * 10) + 1];
+        
+        let status = 'unknown';
+        let priority = 'Неизвестно';
+
+        try {
+            const response = await fetch(`${PARTNER_API_URL}/api/inventory/classify`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ skuId: sku, salesSeries: fakeSales })
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                priority = data.priority;
+                
+                if (priority === 'High') status = 'high';
+                else if (priority === 'Medium') status = 'medium';
+                else status = 'slow';
+            }
+        } catch (error) {
+            console.warn('Не удалось получить статус товара от партнера:', error);
+        }
+
+        ordersList.push({
+            orderId: `ORD-${Math.floor(Math.random() * 100000)}`,
+            destinationCity: city,
+            sku: sku,
+            weightKg: weight,
+            lengthCm: length,
+            widthCm: width,
+            heightCm: height,
+            readyAt: new Date().toISOString(),
+            status: status,
+            priorityText: priority
+        });
+
+        renderOrderList();
+
+        btn.disabled = false;
+        spinner.style.display = 'none';
+        btnText.textContent = 'Добавить посылку (с анализом)';
+    });
+
+    function renderOrderList() {
+        if (ordersList.length === 0) {
+            orderListEl.innerHTML = `<p style="color: #64748b; font-style: italic;">Список пуст</p>`;
+            optimizeBtn.disabled = true;
+            return;
+        }
+
+        let html = '';
+        let hasHighStatus = false;
+
+        ordersList.forEach((item, index) => {
+            let statusClass = '';
+            let statusText = '';
+            let icon = '';
+
+            if (item.status === 'slow') {
+                statusClass = 'status-slow';
+                statusText = 'Залежалый (Slow) — можно задерживать';
+                icon = '🟢';
+            } else if (item.status === 'medium') {
+                statusClass = 'status-medium';
+                statusText = 'Средний (Medium) — с осторожностью';
+                icon = '🟡';
+            } else if (item.status === 'high') {
+                statusClass = 'status-high';
+                statusText = 'Ходовой (High) — задерживать нельзя!';
+                icon = '🔴';
+                hasHighStatus = true;
+            } else {
+                statusClass = '';
+                statusText = 'Статус не определен (ошибка связи)';
+                icon = '⚪';
+            }
+
+            html += `
+                <div class="order-item ${statusClass}">
+                    <div class="order-item-info">
+                        <span class="order-item-title">${item.orderId} → ${item.destinationCity}</span>
+                        <span class="order-item-sub">SKU: ${item.sku} | Вес: ${item.weightKg} кг | ${item.lengthCm}x${item.widthCm}x${item.heightCm} см</span>
+                        <span class="order-item-status">${icon} ${statusText}</span>
+                    </div>
+                    <button class="btn-danger" onclick="removeOrder(${index})">Удалить</button>
+                </div>
+            `;
+        });
+
+        orderListEl.innerHTML = html;
+
+        if (hasHighStatus) {
+            optimizeBtn.disabled = true;
+            optimizeBtn.textContent = "Нельзя объединять: есть ходовой товар!";
+            optimizeBtn.style.backgroundColor = "#ef4444";
+        } else if (ordersList.length < 2) {
+            optimizeBtn.disabled = true;
+            optimizeBtn.textContent = "Добавьте хотя бы 2 посылки";
+            optimizeBtn.style.backgroundColor = "var(--purple)";
+        } else {
+            optimizeBtn.disabled = false;
+            optimizeBtn.textContent = "Рассчитать экономию (Объединить партии)";
+            optimizeBtn.style.backgroundColor = "var(--purple)";
+        }
+    }
+
+    window.removeOrder = (index) => {
+        ordersList.splice(index, 1);
+        renderOrderList();
+    };
+
+    optimizeBtn.addEventListener('click', async () => {
+        const resultEl = document.getElementById('batchResult');
+        const btn = optimizeBtn;
+        
+        btn.textContent = '';
+        btn.innerHTML = '<span class="spinner" style="display:inline-block; margin-right: 10px;"></span> Объединение...';
+        btn.disabled = true;
+
+        resultEl.style.display = 'block';
+        resultEl.innerHTML = '<div style="text-align:center; padding: 2rem;">⏳ Оптимизация партий...</div>';
+        resultEl.className = 'result-box';
+
+        const ordersForApi = ordersList.map(item => ({
+            orderId: item.orderId,
+            destinationCity: item.destinationCity,
+            weightKg: item.weightKg,
+            readyAt: item.readyAt
+        }));
+
+        const payload = {
+            orders: ordersForApi,
+            maxWaitHours: 24
+        };
+
+        try {
+            const response = await fetch(`${MY_API_URL}/api/Batch/optimize`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) {
+                const errText = await response.text();
+                throw new Error(`Код ${response.status}: ${errText}`);
+            }
+            const data = await response.json();
+            
+            let html = `
+                <div class="result-card best">
+                    <div class="result-label">✅ Оптимизация завершена</div>
+                    <div class="result-value">Сформировано партий: ${data.batches.length}</div>
+                    <div class="result-detail"><span>Общая экономия:</span> <span>${data.totalSavings} руб.</span></div>
+                </div>
+            `;
+
+            data.batches.forEach(batch => {
+                html += `
+                    <div class="result-card">
+                        <div class="result-label">Партия для ${batch.destinationCity}</div>
+                        <div class="result-detail"><span>Заказы:</span> <span>${batch.orderIds.join(', ')}</span></div>
+                        <div class="result-detail"><span>Экономия:</span> <span>${batch.savedAmount} руб.</span></div>
+                        <p style="font-size: 0.85rem; color: #475569; margin-top: 0.5rem;">${batch.explanation}</p>
+                    </div>
+                `;
+            });
+
+            resultEl.innerHTML = html;
+            resultEl.className = 'result-box success';
+            
+            ordersList = [];
+            renderOrderList();
+
+        } catch (error) {
+            resultEl.innerHTML = `<div style="text-align:center; padding: 2rem; color: #b91c1c;">❌ Ошибка: ${error.message}</div>`;
+            resultEl.className = 'result-box error';
+        } finally {
+            if (ordersList.length > 0) {
+                renderOrderList(); 
+            } else {
+                btn.innerHTML = 'Рассчитать экономию (Объединить партии)';
+                btn.disabled = true;
+            }
+        }
+    });
+
+    // ==========================================
+    // БЛОК 3: СТАТИСТИКА ПЕРЕВОЗЧИКОВ
+    // ==========================================
+    document.getElementById('statsBtn').addEventListener('click', async () => {
+        const resultEl = document.getElementById('statsResult');
+        const btn = document.getElementById('statsBtn');
+        const spinner = document.getElementById('statsSpinner');
+        const btnText = document.getElementById('statsBtnText');
+        resultEl.style.display = 'block';
+        resultEl.innerHTML = '<div style="text-align:center; padding: 2rem;">⏳ Загрузка статистики...</div>';
+        resultEl.className = 'result-box';
+        btn.disabled = true;
+        spinner.style.display = 'inline-block';
+        btnText.textContent = 'Загрузка...';
+        try {
+            const response = await fetch(`${MY_API_URL}/api/Delivery/carriers?periodDays=30`);
+            if (!response.ok) throw new Error(`Ошибка API (${response.status})`);
+            const data = await response.json();
+            let html = `<div style="display: grid; gap: 1rem;">`;
+            data.forEach(carrier => {
+                html += `
+                    <div class="result-card">
+                        <div class="result-value">${carrier.carrierName}</div>
+                        <div class="result-detail"><span>Заказов:</span> <span>${carrier.orders}</span></div>
+                        <div class="result-detail"><span>Средняя цена:</span> <span>${carrier.avgPrice} руб.</span></div>
+                        <div class="result-detail"><span>Вовремя:</span> <span>${(carrier.onTimeRate * 100).toFixed(0)}%</span></div>
+                    </div>
+                `;
+            });
+            html += `</div>`;
+            resultEl.innerHTML = html;
+            resultEl.className = 'result-box success';
+        } catch (error) {
+            resultEl.innerHTML = `<div style="text-align:center; padding: 2rem; color: #b91c1c;">❌ Ошибка: ${error.message}</div>`;
+            resultEl.className = 'result-box error';
+        } finally {
+            btn.disabled = false;
+            spinner.style.display = 'none';
+            btnText.textContent = 'Загрузить статистику';
+        }
+    });
+</script>
+</body>
+</html>
